@@ -13,36 +13,63 @@
   let category = '';
   let expanded = false;
 
-  const normalize = (value) => value.normalize('NFKC').toLowerCase().replace(/[\s+、，,]/g, '');
+  const tokenize = (value) => value.normalize('NFKC').toLowerCase().split(/[\s+、，,]+/).filter(Boolean);
+  const normalize = (value) => tokenize(value).join('');
   const products = entries.map((entry) => ({
     entry,
     category: entry.dataset.category,
-    searchable: [
-      entry.querySelector('h3').textContent,
-      entry.querySelector('.finder-description')?.textContent || '',
-      entry.dataset.aliases || ''
-    ].map(normalize),
+    name: normalize(entry.querySelector('h3').textContent),
+    aliases: (entry.dataset.aliases || '').split(/\s+/).map(normalize).filter(Boolean),
+    description: normalize(entry.querySelector('.finder-description')?.textContent || ''),
     versionLabel: entry.querySelector('.finder-version'),
     metadata: document.getElementById('finder-info-' + entry.id)?.querySelector('.meta')
   }));
 
-  function render() {
-    const query = normalize(search.value);
-    const showExcerpt = !query && !category && !expanded;
-    let matches = 0;
-
-    for (const product of products) {
-      const matchesCategory = !category || product.category === category;
-      const matchesQuery = product.searchable.some((value) => value.includes(query));
-      const matchesFilters = matchesCategory && matchesQuery;
-      if (matchesFilters) matches += 1;
-      product.entry.hidden = !matchesFilters || (showExcerpt && matches > initialCount);
+  function matchesShortName(name, query) {
+    if (query.length >= name.length) return false;
+    // Keep both parts in order without matching isolated characters.
+    for (let split = 2; split <= query.length - 2; split++) {
+      const first = name.indexOf(query.slice(0, split));
+      if (first !== -1 && name.includes(query.slice(split), first + split)) return true;
     }
+    return false;
+  }
 
-    status.textContent = matches
-      ? '共 ' + matches + ' 款软件'
+  function searchScore(product, query, terms) {
+    if (!query) return 1;
+    const { name, aliases, description } = product;
+    const labels = [name, ...aliases];
+    const matchesLabel = (term) => labels.some((label) => label.includes(term));
+    if (name === query || aliases.includes(query)) return 4;
+    if (matchesLabel(query)) return 3;
+
+    const aliasWithQualifier = aliases.some((alias) =>
+      alias.length >= 2 && query.length - alias.length >= 2 &&
+      query.startsWith(alias) && name.includes(query.slice(alias.length))
+    );
+    if (matchesShortName(name, query) || aliasWithQualifier || terms.every(matchesLabel)) return 2;
+    if (description.includes(query) || terms.every((term) => matchesLabel(term) || description.includes(term))) return 1;
+    return 0;
+  }
+
+  function render() {
+    const terms = tokenize(search.value);
+    const query = terms.join('');
+    const showExcerpt = !query && !category && !expanded;
+    const matches = products
+      .filter((product) => !category || product.category === category)
+      .map((product) => ({ entry: product.entry, score: searchScore(product, query, terms) }))
+      .filter(({ score }) => score > 0)
+      .sort((left, right) => right.score - left.score)
+      .map(({ entry }) => entry);
+    const visible = new Set(showExcerpt ? matches.slice(0, initialCount) : matches);
+    for (const entry of entries) entry.hidden = !visible.has(entry);
+    results.append(...matches);
+
+    status.textContent = matches.length
+      ? '共 ' + matches.length + ' 款软件'
       : '没有找到软件，试试其他名称或切换到「全部」。';
-    results.hidden = matches === 0;
+    results.hidden = matches.length === 0;
     more.hidden = Boolean(query || category) || entries.length <= initialCount;
     more.textContent = expanded ? '收起列表' : '查看全部 ' + entries.length + ' 款';
     more.setAttribute('aria-expanded', String(expanded));
