@@ -91,7 +91,7 @@ main {
 .finder-search input::placeholder { color: var(--muted); }
 .finder-categories { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
 
-button, a.download {
+button, a.download, .finder-details summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,7 +106,7 @@ button, a.download {
   text-decoration: none;
 }
 
-button:hover, a.download:hover { background: var(--action-hover); }
+button:hover, a.download:hover, .finder-details summary:hover { background: var(--action-hover); }
 button[aria-pressed="true"] { background: var(--active); color: var(--active-text); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .finder-status { margin: 0 0 6px; min-height: 1.5em; color: var(--muted); font-size: 13px; }
@@ -118,48 +118,60 @@ button[aria-pressed="true"] { background: var(--active); color: var(--active-tex
 }
 
 .finder-result {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.25em minmax(10em, auto);
-  grid-template-areas: "info version download" "details details details";
-  align-items: center;
-  gap: 0 12px;
-  padding: 8px 12px 6px;
+  --row-inline: 12px;
+  --row-block: 8px;
+  --details-width: 54px;
+  position: relative;
+  padding: var(--row-block) var(--row-inline);
   border-top: 1px solid var(--line);
   scroll-margin: 1em;
 }
 
 .finder-result:not([hidden]):nth-child(1 of :not([hidden])) { border-top: 0; }
-.finder-info { grid-area: info; min-width: 0; }
-.finder-info h3 { font-size: 15px; font-weight: 700; }
-.finder-description, .finder-version { color: var(--muted); font-size: 13px; }
-.finder-version { grid-area: version; font-variant-numeric: tabular-nums; }
-.download-actions { grid-area: download; display: grid; justify-items: stretch; gap: 3px; }
+
+.finder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13.5em;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: calc(var(--details-width) + 8px);
+}
+
+.finder-row h3 { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 a.download { font-size: 13px; font-weight: 650; text-align: center; }
-a.backup { color: var(--muted); font-size: 12px; text-align: center; text-underline-offset: 2px; }
-a.backup:hover { color: var(--ink); }
-.finder-details { grid-area: details; min-width: 0; color: var(--muted); font-size: 13px; }
-.finder-details summary { width: fit-content; min-height: 22px; cursor: pointer; }
-.finder-details summary:hover { color: var(--ink); text-decoration: underline; }
-.finder-instructions { display: grid; gap: 7px; padding: 4px 0 6px; overflow-wrap: anywhere; }
+.finder-details { color: var(--muted); font-size: 13px; }
+
+.finder-details summary {
+  position: absolute;
+  inset-block-start: var(--row-block);
+  inset-inline-end: var(--row-inline);
+  width: var(--details-width);
+  padding-inline: 4px;
+  border-color: var(--line);
+  background: var(--row);
+  list-style: none;
+}
+
+.finder-details summary::-webkit-details-marker { display: none; }
+.finder-details[open] summary { background: var(--action); }
+.finder-instructions { display: grid; gap: 7px; padding-block: 10px 2px; overflow-wrap: anywhere; }
+.finder-extra-downloads { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.finder-extra-downloads:empty { display: none; }
+a.backup { color: var(--ink); text-underline-offset: 2px; }
+a.backup:hover { color: var(--focus); }
 .finder-more { margin-top: 9px; }
 footer { padding: 14px 24px 17px; color: var(--muted); font-size: 12px; }
 
 @media (max-width: 560px) {
   main { width: calc(100% - 16px); margin: 8px auto; }
   .finder-header, .finder-body, footer { padding-inline: 12px; }
-  .finder-result {
-    grid-template-columns: minmax(0, 1fr) minmax(94px, 38%);
-    grid-template-areas: "info download" "version download" "details details";
-    gap: 0 8px;
-    padding-inline: 8px;
-  }
-  .finder-description { overflow-wrap: anywhere; }
+  .finder-result { --row-inline: 8px; }
+  .finder-row { grid-template-columns: minmax(0, 1fr) minmax(94px, 46%); }
   a.download { padding-inline: 4px; overflow-wrap: anywhere; }
 }
 
 @media (pointer: coarse) {
   button, a.download, .finder-details summary { min-height: 44px; }
-  .finder-details summary { align-content: center; }
   a.backup { display: grid; min-height: 36px; align-items: center; }
 }
 

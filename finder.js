@@ -19,8 +19,7 @@
     category: entry.dataset.category,
     searchable: [
       entry.querySelector('h3').textContent,
-      entry.querySelector('.finder-description').textContent,
-      entry.dataset.aliases || ''
+      entry.dataset.searchTerms || ''
     ].map(normalize)
   }));
 
@@ -46,14 +45,6 @@
     more.setAttribute('aria-expanded', String(expanded));
     for (const button of categories) {
       button.setAttribute('aria-pressed', String(button.dataset.category === category));
-    }
-  }
-
-  function syncVersions() {
-    for (const entry of entries) {
-      const metadata = entry.querySelector('.meta');
-      const version = metadata.textContent.match(/\bv\d+(?:\.\d+){1,3}\b/i)?.[0] || '';
-      entry.querySelector('.finder-version').textContent = version;
     }
   }
 
@@ -89,11 +80,6 @@
   });
   window.addEventListener('hashchange', revealLinkedProduct);
 
-  const versionObserver = new MutationObserver(syncVersions);
-  for (const metadata of finder.querySelectorAll('.meta')) {
-    versionObserver.observe(metadata, { childList: true, characterData: true, subtree: true });
-  }
-  syncVersions();
   controls.hidden = false;
   render();
   revealLinkedProduct();
