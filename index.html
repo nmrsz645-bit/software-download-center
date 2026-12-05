@@ -6,297 +6,403 @@
   <meta name="description" content="骆驼软件中心：下载桌面程序并获取最新版本。">
   <title>骆驼软件中心</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23132d46'/%3E%3Cpath d='M16 42V29l8-8 8 7 8-7 8 8v13H16Z' fill='%23f5b642'/%3E%3Ccircle cx='24' cy='32' r='2.5' fill='%23132d46'/%3E%3Ccircle cx='40' cy='32' r='2.5' fill='%23132d46'/%3E%3C/svg%3E">
-  <style>
-    :root { color-scheme: light; font-family: "Microsoft YaHei", system-ui, sans-serif; background:#eef4f8; color:#102236; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-width:320px; }
-    main { width:min(1040px, calc(100% - 32px)); margin:0 auto; padding:54px 0 72px; }
-    header { display:flex; justify-content:space-between; align-items:center; gap:22px; margin-bottom:42px; }
-    .brand { display:flex; align-items:center; gap:13px; font-weight:800; font-size:1.3rem; letter-spacing:.03em; }
-    .mark { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:#132d46; color:#f5b642; font-size:1.4rem; }
-    .tag { padding:8px 12px; border-radius:999px; background:#dcebf2; color:#315a70; font-size:.9rem; }
-    h1 { margin:0; max-width:720px; font-size:clamp(2rem, 5vw, 3.8rem); line-height:1.12; letter-spacing:-.05em; }
-    .intro { color:#506577; font-size:1.08rem; line-height:1.75; max-width:610px; margin:18px 0 44px; }
-    .list-label { display:flex; justify-content:space-between; align-items:end; border-bottom:1px solid #cbd9e1; padding-bottom:14px; margin-bottom:18px; }
-    h2 { margin:0; font-size:1.15rem; }
-    .count { color:#60798b; font-size:.92rem; }
-    .card { display:grid; grid-template-columns:1fr auto; gap:24px; padding:28px; border-radius:22px; background:#fff; border:1px solid #dbe6ec; box-shadow:0 14px 38px rgba(22,53,74,.08); }
-    .product { display:flex; gap:17px; align-items:flex-start; }
-    .icon { width:52px; height:52px; flex:none; display:grid; place-items:center; border-radius:16px; background:#eaf3f7; color:#173b56; font-size:1.5rem; }
-    h3 { margin:1px 0 7px; font-size:1.2rem; }
-    p { margin:0; color:#587080; line-height:1.65; }
-    .meta { margin-top:13px; font-size:.9rem; color:#406176; }
-    a.download { align-self:center; display:inline-flex; white-space:nowrap; padding:13px 18px; border-radius:12px; background:#f3b733; color:#172839; text-decoration:none; font-weight:800; }
-    a.download:hover, a.download:focus { background:#e5a91e; outline:3px solid #c9e4ed; outline-offset:2px; }
-    .download-actions { align-self:center; display:flex; flex-direction:column; align-items:center; gap:9px; }
-    a.backup { color:#315a70; font-size:.88rem; text-decoration:underline; }
-    a.backup:hover, a.backup:focus { color:#173b56; }
-    footer { color:#698093; font-size:.9rem; padding-top:34px; }
-    @media (max-width:620px) { main { width:min(100% - 24px, 1040px); padding-top:26px; } header { margin-bottom:32px; } .tag { display:none; } .card { grid-template-columns:1fr; gap:18px; padding:22px; } a.download { justify-content:center; } .download-actions { align-items:stretch; } }
-  </style>
+  <link rel="stylesheet" href="./finder.css">
+  <script src="./finder.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand"><span class="mark">⌁</span><span>骆驼软件中心</span></div>
-      <span class="tag">官方软件下载</span>
+  <main id="camel-software-finder">
+    <header class="finder-header">
+      <span class="finder-mark" aria-hidden="true">骆</span>
+      <div>
+        <h1>骆驼软件中心</h1>
+        <p>Windows 软件目录</p>
+      </div>
     </header>
-    <h1>下载你需要的<br>最新软件版本</h1>
-    <p class="intro">这里提供骆驼软件的 Windows 下载。ZIP 文件请完整解压后再启动。EXE 文件可按对应程序的说明使用。</p>
-    <section aria-labelledby="products-title">
-      <div class="list-label"><h2 id="products-title">可下载程序</h2><span class="count">21 个程序</span></div>
-      <article class="card">
-        <div class="product">
-          <div class="icon" aria-hidden="true">✦</div>
-          <div>
-            <h3>小说处理中心</h3>
-            <p>支持 Edge 配音和本地 LuxTTS、晓伊/晓晓随机、调速与声音克隆。完整模型包约 4.9 GB，请完整解压，首次加载模型需要等待。</p>
-            <div class="meta" id="novel-version" aria-live="polite">当前版本：v1.0.35 · Windows 64 位 · 国内直连</div>
-          </div>
+    <section class="finder-body" aria-labelledby="products-title">
+      <h2 id="products-title" class="visually-hidden">可下载程序</h2>
+      <div class="finder-controls" hidden>
+        <label class="finder-search">
+          <span class="finder-label">搜索软件</span>
+          <input type="search" placeholder="搜名称或简称，如「投稿」" autocomplete="off">
+        </label>
+        <div class="finder-categories" role="group" aria-label="按用途筛选">
+          <button type="button" data-category="" aria-pressed="true">全部</button>
+          <button type="button" data-category="小说工具" aria-pressed="false">小说工具</button>
+          <button type="button" data-category="视频制作" aria-pressed="false">视频制作</button>
+          <button type="button" data-category="作品提取" aria-pressed="false">作品提取</button>
+          <button type="button" data-category="发布与运营" aria-pressed="false">发布与运营</button>
+          <button type="button" data-category="辅助工具" aria-pressed="false">辅助工具</button>
         </div>
-        <a class="download" id="novel-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/novel/releases/1.0.35/novel-processing-center-1.0.35-windows-x64.zip">国内下载完整包（v1.0.35）</a>
-      </article>
-      <article class="card" id="novel-scroll-video" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">阅</div>
-          <div>
-            <h3>小说滚动视频</h3>
-            <p>监控文件夹，自动将 TXT 小说制作成 1080×1920、30 帧/秒的竖屏滚动视频。支持推广版、全文版、批量词语替换和随机配乐，可用 CPU 导出。所选视频全部导出后，原 TXT 会移入回收站。</p>
-            <div class="meta">当前版本：v1.6.0 · Windows 64 位 · 国内直连 · 完整解压后打开小说滚动视频.exe</div>
-          </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/novel-scroll-video/1.6.0/novel-scroll-video-1.6.0-windows-x64.zip">国内下载完整包（v1.6.0）</a>
-          <a class="backup" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/novel-scroll-video/1.6.0/novel-scroll-video-1.6.0-ffmpeg-sources.zip">FFmpeg 对应源码</a>
-        </div>
-      </article>
-      <article class="card" id="fleet-reporter" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">◈</div>
-          <div>
-            <h3>综合后台上报助手</h3>
-            <p>把这台电脑上的出书、小说处理和上传投稿状态发送到综合后台。首次使用请把 EXE 保存到固定位置，从综合后台的「上报设置」下载本机配置，再在助手里导入。后续有新版时可在助手里确认更新。</p>
-            <div class="meta">当前版本：v1.1.2 · Windows · 直接运行 EXE</div>
-          </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/fleet-reporter/1.1.2/FleetReporter.exe">下载 Windows 助手（v1.1.2）</a>
-          <a class="backup" href="https://admin.luotuoqiluotuozhaoma.vip/">打开综合后台</a>
-        </div>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">♫</div>
-          <div>
-            <h3>抖音作品提取</h3>
-            <p>抖音博主作品、评论、趋势数据采集与本地管理桌面程序。</p>
-            <div class="meta" id="douyin-version" aria-live="polite">当前版本：v1.1.10 · Windows 64 位 · 国内直连</div>
-          </div>
-        </div>
-        <a class="download" id="douyin-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/douyin-works-extractor-1.1.10-windows-x64.zip">国内下载完整包</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">¥</div>
-          <div>
-            <h3>小说平台金额监控</h3>
-            <p>定时统计边锋、七猫和两个点重账号的页面金额，显示昨日同小时增减，并发送到企业微信群机器人。</p>
-            <div class="meta" id="novel-monitor-version" aria-live="polite">当前版本：v1.0.10 · Windows 64 位 · 国内直连 · 解压后从根目录启动</div>
-          </div>
-        </div>
-        <a class="download" id="novel-monitor-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/novel-amount-monitor/releases/1.0.10/novel-amount-monitor-1.0.10-windows-x64.zip">国内下载完整包（v1.0.10）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▶</div>
-          <div>
-            <h3>哔哩哔哩视频提取</h3>
-            <p>批量提取 UP 主、关键词/话题与单视频信息；提取时可暂停和继续，支持 XLSX 导出和本地下载。</p>
-            <div class="meta">当前版本：v1.0.4 · Windows 64 位 · 国内直连 · 解压后从根目录运行 Start-App.cmd</div>
-          </div>
-        </div>
-        <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/bilibili-video-extractor-desktop/1.0.4/bilibili-video-extractor-desktop-1.0.4-windows-x64.zip">国内下载完整包（v1.0.4）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">◉</div>
-          <div>
-            <h3>快手视频提取</h3>
-            <p>UP主、话题与单视频信息提取，支持暂停/继续、XLSX 导出和本地管理。</p>
-            <div class="meta">当前版本：v1.0.3 · Windows 64 位 · 国内直连</div>
-          </div>
-        </div>
-        <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/kuaishou-video-extractor-desktop/1.0.3/kuaishou-video-extractor-desktop-1.0.3-windows-x64.zip">国内下载完整包（v1.0.3）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▧</div>
-          <div>
-            <h3>视频号提取</h3>
-            <p>按作者 ID 提取作品，支持日期与时间筛选、暂停/继续、微信作品分享链接和 XLSX 导出。解压完整包后双击根目录 Start-App.vbs；已安装 v0.3.1 的用户须手动重新下载 v0.3.2 完整包，旧启动器无法显示更新提示。话题提取和视频文件下载暂不可用，作者采集依赖第三方服务额度。</p>
-            <p><strong>启动提示：</strong>下载后若 ZIP 的“属性”中有“解除锁定”，先勾选并应用，再解压到新目录。若出现 Python.Runtime.dll 加载错误，也请按此步骤重新解压；旧安装目录的 data 请保留。</p>
-            <div class="meta" id="wechat-channels-version" aria-live="polite">当前版本：v0.3.2 · Windows 64 位 · 国内直连 · 从根目录 Start-App.vbs 启动</div>
-          </div>
-        </div>
-        <a class="download" id="wechat-channels-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/wechat-channels-extractor-desktop/0.3.2/wechat-channels-extractor-0.3.2-windows-x64.zip">国内下载完整包（v0.3.2）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">✦</div>
-          <div>
-            <h3>游戏短视频配文生成器</h3>
-            <p>Windows 便携版：结合口播与公开游戏资料生成 15–20 字、无 # 标题并直接重命名视频；仅对当前文件夹已成功标题去重，已处理视频自动跳过。支持语音与文案接口测试、口播事实校对；同一 Windows 用户下可记住接口设置和 API Key。</p>
-            <div class="meta">当前版本：v1.0.6 · Windows 64 位 · 国内直连 · 解压后从根目录 Start-App.cmd 启动；后续更新由用户选择</div>
-          </div>
-        </div>
-        <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/game-video-copy-writer-desktop/1.0.6/game-video-copy-writer-desktop-1.0.6-windows-x64.zip">国内下载完整包（v1.0.6）</a>
-      </article>
-      <article class="card">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▣</div>
-          <div>
-            <h3>掌心出书自动处理</h3>
-            <p>树懒故事会、抖音与 IAP 书籍扫描、标签、飞书写入和投放链接处理桌面程序。</p>
-            <div class="meta" id="zhangxin-version" aria-live="polite">当前版本：v1.0.2 · Windows 64 位 · 国内直连</div>
-          </div>
-        </div>
-        <a class="download" id="zhangxin-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/zhangxin-book/releases/1.0.2/zhangxin-book-1.0.2-windows-x64.zip">国内下载完整包（v1.0.2）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▣</div>
-          <div>
-            <h3>黑岩出书</h3>
-            <p>当天新书扫描、免费内容保存、标签生成、飞书写入与 IAP 链接处理。每台电脑可填写自己的飞书出书表格；本机已有书籍任务后锁定原表。飞书 F/G 都确认写入后，才提供与平台同书名的可编辑 TXT。标签整格不超过 55 字，末尾固定 #热门小说。需自行配置接口；已安装 0.1.11 的用户首次须手动下载完整包，之后从根目录 Start-App.cmd 启动可选择更新。</p>
-            <div class="meta" id="heiyan-version" aria-live="polite">当前版本：v0.1.22 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
-          </div>
-        </div>
-        <a class="download" id="heiyan-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/heiyan-book/0.1.22/heiyan-book-0.1.22-windows-x64.zip">国内下载完整包（v0.1.22）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">知</div>
-          <div>
-            <h3>知乎出书</h3>
-            <p>知乎内容库当天新书扫描、正文预览保存、标签生成、飞书填表与 IAP 推广链接处理，支持按 ID 或书名批量处理及自动补办。标签整格不超过 55 字，末尾固定 #热门小说。每台电脑需自行登录、配置飞书及模型接口；接口调用会产生费用。完整解压后从根目录 Start-App.cmd 启动，可选择立即更新或稍后；0.1.10 及更早版本首次须手动下载新完整包。</p>
-            <div class="meta" id="zhihu-version" aria-live="polite">当前版本：v0.1.30 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
-          </div>
-        </div>
-        <a class="download" id="zhihu-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/zhihu-book/0.1.30/zhihu-book-0.1.30-windows-x64.zip">国内下载完整包（v0.1.30）</a>
-      </article>
-      <article class="card" id="laxin-huohua" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">火</div>
-          <div>
-            <h3>拉新火花</h3>
-            <p>监控微博博主的新视频，核对文件达到 1080p 后上传。可为各发布账号设置每日发布上限，并处理评论中的迅雷、UC 和夸克网盘链接。完整解压后从根目录 Start-App.cmd 启动，首次使用需登录自己的平台账号。</p>
-            <div class="meta" id="laxin-huohua-version" aria-live="polite">当前版本：v1.0.0.7 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
-          </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" id="laxin-huohua-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.7/laxin-huohua-1.0.0.7-windows-x64.zip">国内下载完整包（v1.0.0.7）</a>
-        </div>
-      </article>
-      <article class="card" id="guantuiguang" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">关</div>
-          <div>
-            <h3>自动关推广</h3>
-            <p>检测巨量引擎投放单元，满足二维码预览条件后按账户设置关闭单元开关，不删除单元、不关闭项目。每台电脑自行配置账户、Chrome 登录与授权。完整解压后从根目录 Start-App.cmd 启动，有新版时可选择立即更新或稍后，更新保留本机账户资料；v1.2.1 首次需手动下载新完整包。</p>
-            <div class="meta" id="guantuiguang-version" aria-live="polite">当前版本：v1.3.19 · Windows 64 位 · 国内直连 · 支持启动前选择更新</div>
-          </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" id="guantuiguang-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/guantuiguang/1.3.19/guantuiguang-1.3.19-windows-x64.zip">国内下载完整包（v1.3.19）</a>
-          <a class="backup" id="guantuiguang-backup" href="https://github.com/nmrsz645-bit/guantuiguang/releases/tag/v1.3.19">GitHub 发布说明与校验</a>
-        </div>
-      </article>
-      <article class="card" id="ailive-independent" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">播</div>
-          <div>
-            <h3>直播回复助手</h3>
-            <p>读取快手直播伴侣的弹幕、礼物和进房消息并语音播报。电脑须配备支持 AVX 的 x64 处理器。GPU + CPU 版可用兼容的 NVIDIA 显卡加速配音，使用 CPU 也可运行。首次请完整解压，再双击 Start-App.cmd；有新版时可在启动时选择更新。</p>
-            <div class="meta" id="ailive-independent-version" aria-live="polite">当前版本：v1.0.10 · Windows 10 22H2 / 11 x64 · 国内直连</div>
-          </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" id="ailive-independent-gpu-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/ailive-independent/1.0.10/ailive-independent-1.0.10-gpu-cpu-windows-x64.zip">GPU + CPU 完整包（v1.0.10）</a>
-          <a class="backup" id="ailive-independent-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/ailive-independent/1.0.10/ailive-independent-1.0.10-windows-x64.zip">下载 CPU 版（v1.0.10）</a>
-        </div>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">↑</div>
-          <div>
+        <p class="finder-status" role="status"></p>
+      </div>
+      <div class="finder-results" id="finder-results">
+        <article class="finder-result product-entry card" id="shangchuan" data-category="小说工具" data-aliases="上传投稿 上传+投稿 投稿中心">
+          <div class="finder-info">
             <h3>上传 + 投稿中心</h3>
-            <p>飞书任务领取、API 投稿与视频上传桌面程序。</p>
-            <div class="meta" id="shangchuan-version" aria-live="polite">当前版本：v1.0.20 · Windows 64 位 · 国内直连</div>
+            <p class="finder-description">领取飞书任务、上传视频和投稿</p>
           </div>
-        </div>
-        <a class="download" id="shangchuan-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/shang-chuan-tou-gao-zhong-xin-1.0.20.zip">国内下载完整包（v1.0.20）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">◷</div>
-          <div>
-            <h3>点重出书</h3>
-            <p>辅助完成点众出书流程的桌面程序。</p>
-            <div class="meta">当前版本：v1.1.28 · Windows 64 位 · 国内直连</div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="shangchuan-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/shang-chuan-tou-gao-zhong-xin-1.0.20.zip">国内下载完整包（v1.0.20）</a>
           </div>
-        </div>
-        <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/dian-zhong-chu-shu-1.1.28.zip">国内下载完整包（v1.1.28）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▤</div>
-          <div>
-            <h3>七猫出书管理器</h3>
-            <p>七猫新书扫描、标签生成与出书流程管理桌面程序。</p>
-            <div class="meta">当前版本：v1.0.0 · Windows 64 位 · 国内直连</div>
-          </div>
-        </div>
-        <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/qimao-chushu-manager-1.0.0-win-x64.zip">国内下载完整包（v1.0.0）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▦</div>
-          <div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>飞书任务领取、API 投稿与视频上传桌面程序。</p>
+              <div class="meta" id="shangchuan-version" aria-live="polite">当前版本：v1.0.20 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="fire-matrix-local" data-category="发布与运营" data-aliases="火花矩阵 腾讯文档">
+          <div class="finder-info">
             <h3>火花矩阵本地版</h3>
-            <p>多平台账号与发布管理；腾讯文档填表按平台和表格账号顺序处理，填完一个账号再处理下一个。解压完整包后从 Start-App.cmd 启动。已安装 v1.8.46.3 及更早版本的用户，请先正常退出并备份原目录与 local-data，再下载新版完整包迁移；旧启动脚本不会自动切换国内更新通道。</p>
-            <div class="meta" id="fire-matrix-local-version" aria-live="polite">当前版本：v1.8.46.26 · Windows 64 位 · 国内直连</div>
+            <p class="finder-description">管理多平台账号、发布和填表</p>
           </div>
-        </div>
-        <div class="download-actions">
-          <a class="download" id="fire-matrix-local-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/1.8.46.26/fire-matrix-local-1.8.46.26-windows-x64.zip">国内下载完整包（v1.8.46.26）</a>
-          <a class="backup" id="fire-matrix-local-backup" href="https://github.com/nmrsz645-bit/software-download-center/releases/download/fire-matrix-local-v1.8.46.26/fire-matrix-local-1.8.46.26-windows-x64.zip">GitHub 备用下载</a>
-        </div>
-      </article>
-
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">表</div>
-          <div>
-            <h3>dnf对表工具</h3>
-            <p>以抖音为主表，核对快手、B站和可选的视频号分发信息。支持拖入 Excel 表格、清理标题话题、同名账号邻近核对及零匹配提示，未匹配作品追加到底部。解压完整包后从根目录 Start-App.cmd 启动并检查更新。</p>
-            <div class="meta" id="dnf-table-version" aria-live="polite">当前版本：v1.2.0 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="fire-matrix-local-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/1.8.46.26/fire-matrix-local-1.8.46.26-windows-x64.zip">国内下载完整包（v1.8.46.26）</a>
+            <a class="backup" id="fire-matrix-local-backup" href="https://github.com/nmrsz645-bit/software-download-center/releases/download/fire-matrix-local-v1.8.46.26/fire-matrix-local-1.8.46.26-windows-x64.zip">GitHub 备用下载</a>
           </div>
-        </div>
-        <a class="download" id="dnf-table-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/dnf-table-tool/1.2.0/dnf-table-tool-1.2.0-windows-x64.zip">国内下载完整包（v1.2.0）</a>
-      </article>
-      <article class="card" style="margin-top:18px">
-        <div class="product">
-          <div class="icon" aria-hidden="true">▣</div>
-          <div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>多平台账号与发布管理；腾讯文档填表按平台和表格账号顺序处理，填完一个账号再处理下一个。解压完整包后从 Start-App.cmd 启动。已安装 v1.8.46.3 及更早版本的用户，请先正常退出并备份原目录与 local-data，再下载新版完整包迁移；旧启动脚本不会自动切换国内更新通道。</p>
+              <div class="meta" id="fire-matrix-local-version" aria-live="polite">当前版本：v1.8.46.26 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="video-packager" data-category="视频制作" data-aliases="视频包装器 包装器">
+          <div class="finder-info">
             <h3>视频包装</h3>
-            <p>把视频批量包装成带封面、音乐和贴纸的竖屏成片。在主窗口的「文字与标签」里，可以给封面另写一段文字，也能拖动视频书名、底部提示和右上角红签，拉角调整大小。书名默认每行 15 字。新安装默认在发现视频并确认文件稳定 10 秒后开始处理。需要支持 NVENC 的 NVIDIA 显卡。完整解压后双击 Start-App.cmd。旧 v25 首次请按包内说明迁移。开始监控前请确认素材路径和成功后删除源文件夹的设置。</p>
-            <div class="meta" id="video-packager-version" aria-live="polite">当前版本：v1.0.32 · Windows 64 位 · 国内直连</div>
+            <p class="finder-description">批量给视频加封面、音乐和贴纸</p>
           </div>
-        </div>
-        <a class="download" id="video-packager-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/video-packager/releases/1.0.32/video-packager-1.0.32-windows-x64.zip">国内下载完整包（v1.0.32）</a>
-      </article>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="video-packager-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/video-packager/releases/1.0.32/video-packager-1.0.32-windows-x64.zip">国内下载完整包（v1.0.32）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>把视频批量包装成带封面、音乐和贴纸的竖屏成片。在主窗口的「文字与标签」里，可以给封面另写一段文字，也能拖动视频书名、底部提示和右上角红签，拉角调整大小。书名默认每行 15 字。新安装默认在发现视频并确认文件稳定 10 秒后开始处理。需要支持 NVENC 的 NVIDIA 显卡。完整解压后双击 Start-App.cmd。旧 v25 首次请按包内说明迁移。开始监控前请确认素材路径和成功后删除源文件夹的设置。</p>
+              <div class="meta" id="video-packager-version" aria-live="polite">当前版本：v1.0.32 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="zhihu-book" data-category="小说工具" data-aliases="知乎">
+          <div class="finder-info">
+            <h3>知乎出书</h3>
+            <p class="finder-description">扫描新书、保存正文和填写飞书</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="zhihu-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/zhihu-book/0.1.30/zhihu-book-0.1.30-windows-x64.zip">国内下载完整包（v0.1.30）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>知乎内容库当天新书扫描、正文预览保存、标签生成、飞书填表与 IAP 推广链接处理，支持按 ID 或书名批量处理及自动补办。标签整格不超过 55 字，末尾固定 #热门小说。每台电脑需自行登录、配置飞书及模型接口；接口调用会产生费用。完整解压后从根目录 Start-App.cmd 启动，可选择立即更新或稍后；0.1.10 及更早版本首次须手动下载新完整包。</p>
+              <div class="meta" id="zhihu-version" aria-live="polite">当前版本：v0.1.30 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="douyin-works-extractor" data-category="作品提取" data-aliases="抖音视频提取">
+          <div class="finder-info">
+            <h3>抖音作品提取</h3>
+            <p class="finder-description">提取抖音作品、评论和趋势数据</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="douyin-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/douyin-works-extractor-1.1.10-windows-x64.zip">国内下载完整包</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>抖音博主作品、评论、趋势数据采集与本地管理桌面程序。</p>
+              <div class="meta" id="douyin-version" aria-live="polite">当前版本：v1.1.10 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="guantuiguang" data-category="发布与运营" data-aliases="关推广 关投放">
+          <div class="finder-info">
+            <h3>自动关推广</h3>
+            <p class="finder-description">按规则关闭巨量引擎投放单元</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="guantuiguang-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/guantuiguang/1.3.19/guantuiguang-1.3.19-windows-x64.zip">国内下载完整包（v1.3.19）</a>
+            <a class="backup" id="guantuiguang-backup" href="https://github.com/nmrsz645-bit/guantuiguang/releases/tag/v1.3.19">GitHub 发布说明与校验</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>检测巨量引擎投放单元，满足二维码预览条件后按账户设置关闭单元开关，不删除单元、不关闭项目。每台电脑自行配置账户、Chrome 登录与授权。完整解压后从根目录 Start-App.cmd 启动，有新版时可选择立即更新或稍后，更新保留本机账户资料；v1.2.1 首次需手动下载新完整包。</p>
+              <div class="meta" id="guantuiguang-version" aria-live="polite">当前版本：v1.3.19 · Windows 64 位 · 国内直连 · 支持启动前选择更新</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="novel-processing-center" data-category="小说工具" data-aliases="改小说 小说配音 LuxTTS Edge 配音">
+          <div class="finder-info">
+            <h3>小说处理中心</h3>
+            <p class="finder-description">小说配音、调速和声音克隆</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="novel-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/novel/releases/1.0.35/novel-processing-center-1.0.35-windows-x64.zip">国内下载完整包（v1.0.35）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>支持 Edge 配音和本地 LuxTTS、晓伊/晓晓随机、调速与声音克隆。完整模型包约 4.9 GB，请完整解压，首次加载模型需要等待。</p>
+              <div class="meta" id="novel-version" aria-live="polite">当前版本：v1.0.35 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="novel-scroll-video" data-category="视频制作" data-aliases="滚动视频 滚屏">
+          <div class="finder-info">
+            <h3>小说滚动视频</h3>
+            <p class="finder-description">把 TXT 小说转成竖屏滚动视频</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/novel-scroll-video/1.6.0/novel-scroll-video-1.6.0-windows-x64.zip">国内下载完整包（v1.6.0）</a>
+            <a class="backup" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/novel-scroll-video/1.6.0/novel-scroll-video-1.6.0-ffmpeg-sources.zip">FFmpeg 对应源码</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>监控文件夹，自动将 TXT 小说制作成 1080×1920、30 帧/秒的竖屏滚动视频。支持推广版、全文版、批量词语替换和随机配乐，可用 CPU 导出。所选视频全部导出后，原 TXT 会移入回收站。</p>
+              <div class="meta">当前版本：v1.6.0 · Windows 64 位 · 国内直连 · 完整解压后打开小说滚动视频.exe</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="fleet-reporter" data-category="辅助工具" data-aliases="后台助手 状态上报">
+          <div class="finder-info">
+            <h3>综合后台上报助手</h3>
+            <p class="finder-description">向综合后台上报本机任务状态</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/fleet-reporter/1.1.2/FleetReporter.exe">下载 Windows 助手（v1.1.2）</a>
+            <a class="backup" href="https://admin.luotuoqiluotuozhaoma.vip/">打开综合后台</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>把这台电脑上的出书、小说处理和上传投稿状态发送到综合后台。首次使用请把 EXE 保存到固定位置，从综合后台的「上报设置」下载本机配置，再在助手里导入。后续有新版时可在助手里确认更新。</p>
+              <div class="meta">当前版本：v1.1.2 · Windows · 直接运行 EXE</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="novel-amount-monitor" data-category="辅助工具" data-aliases="金额监控 收益">
+          <div class="finder-info">
+            <h3>小说平台金额监控</h3>
+            <p class="finder-description">定时汇总小说平台金额</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="novel-monitor-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/novel-amount-monitor/releases/1.0.10/novel-amount-monitor-1.0.10-windows-x64.zip">国内下载完整包（v1.0.10）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>定时统计边锋、七猫和两个点重账号的页面金额，显示昨日同小时增减，并发送到企业微信群机器人。</p>
+              <div class="meta" id="novel-monitor-version" aria-live="polite">当前版本：v1.0.10 · Windows 64 位 · 国内直连 · 解压后从根目录启动</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="bilibili-video-extractor" data-category="作品提取" data-aliases="B站 bilibili 哔哩哔哩">
+          <div class="finder-info">
+            <h3>哔哩哔哩视频提取</h3>
+            <p class="finder-description">提取 B 站视频信息并导出表格</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/bilibili-video-extractor-desktop/1.0.4/bilibili-video-extractor-desktop-1.0.4-windows-x64.zip">国内下载完整包（v1.0.4）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>批量提取 UP 主、关键词/话题与单视频信息；提取时可暂停和继续，支持 XLSX 导出和本地下载。</p>
+              <div class="meta">当前版本：v1.0.4 · Windows 64 位 · 国内直连 · 解压后从根目录运行 Start-App.cmd</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="kuaishou-video-extractor" data-category="作品提取" data-aliases="快手作品提取">
+          <div class="finder-info">
+            <h3>快手视频提取</h3>
+            <p class="finder-description">提取快手作品、账号和话题信息</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/kuaishou-video-extractor-desktop/1.0.3/kuaishou-video-extractor-desktop-1.0.3-windows-x64.zip">国内下载完整包（v1.0.3）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>UP主、话题与单视频信息提取，支持暂停/继续、XLSX 导出和本地管理。</p>
+              <div class="meta">当前版本：v1.0.3 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="wechat-channels-extractor" data-category="作品提取" data-aliases="微信视频号">
+          <div class="finder-info">
+            <h3>视频号提取</h3>
+            <p class="finder-description">按作者和时间筛选视频号作品</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="wechat-channels-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/wechat-channels-extractor-desktop/0.3.2/wechat-channels-extractor-0.3.2-windows-x64.zip">国内下载完整包（v0.3.2）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>按作者 ID 提取作品，支持日期与时间筛选、暂停/继续、微信作品分享链接和 XLSX 导出。解压完整包后双击根目录 Start-App.vbs；已安装 v0.3.1 的用户须手动重新下载 v0.3.2 完整包，旧启动器无法显示更新提示。话题提取和视频文件下载暂不可用，作者采集依赖第三方服务额度。</p>
+              <p><strong>启动提示：</strong>下载后若 ZIP 的“属性”中有“解除锁定”，先勾选并应用，再解压到新目录。若出现 Python.Runtime.dll 加载错误，也请按此步骤重新解压；旧安装目录的 data 请保留。</p>
+              <div class="meta" id="wechat-channels-version" aria-live="polite">当前版本：v0.3.2 · Windows 64 位 · 国内直连 · 从根目录 Start-App.vbs 启动</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="game-video-copy-writer" data-category="视频制作" data-aliases="游戏配文 游戏短视频文案">
+          <div class="finder-info">
+            <h3>游戏短视频配文生成器</h3>
+            <p class="finder-description">根据口播生成短视频标题</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/game-video-copy-writer-desktop/1.0.6/game-video-copy-writer-desktop-1.0.6-windows-x64.zip">国内下载完整包（v1.0.6）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>Windows 便携版：结合口播与公开游戏资料生成 15–20 字、无 # 标题并直接重命名视频；仅对当前文件夹已成功标题去重，已处理视频自动跳过。支持语音与文案接口测试、口播事实校对；同一 Windows 用户下可记住接口设置和 API Key。</p>
+              <div class="meta">当前版本：v1.0.6 · Windows 64 位 · 国内直连 · 解压后从根目录 Start-App.cmd 启动；后续更新由用户选择</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="zhangxin-book" data-category="小说工具" data-aliases="掌心出书 树懒故事会">
+          <div class="finder-info">
+            <h3>掌心出书自动处理</h3>
+            <p class="finder-description">扫描书籍、生成标签并填写飞书</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="zhangxin-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/zhangxin-book/releases/1.0.2/zhangxin-book-1.0.2-windows-x64.zip">国内下载完整包（v1.0.2）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>树懒故事会、抖音与 IAP 书籍扫描、标签、飞书写入和投放链接处理桌面程序。</p>
+              <div class="meta" id="zhangxin-version" aria-live="polite">当前版本：v1.0.2 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="heiyan-book" data-category="小说工具" data-aliases="黑岩小说">
+          <div class="finder-info">
+            <h3>黑岩出书</h3>
+            <p class="finder-description">扫描新书、保存正文并填写飞书</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="heiyan-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/heiyan-book/0.1.22/heiyan-book-0.1.22-windows-x64.zip">国内下载完整包（v0.1.22）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>当天新书扫描、免费内容保存、标签生成、飞书写入与 IAP 链接处理。每台电脑可填写自己的飞书出书表格；本机已有书籍任务后锁定原表。飞书 F/G 都确认写入后，才提供与平台同书名的可编辑 TXT。标签整格不超过 55 字，末尾固定 #热门小说。需自行配置接口；已安装 0.1.11 的用户首次须手动下载完整包，之后从根目录 Start-App.cmd 启动可选择更新。</p>
+              <div class="meta" id="heiyan-version" aria-live="polite">当前版本：v0.1.22 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="laxin-huohua" data-category="发布与运营" data-aliases="微博 网盘">
+          <div class="finder-info">
+            <h3>拉新火花</h3>
+            <p class="finder-description">监控微博新视频并上传</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="laxin-huohua-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.7/laxin-huohua-1.0.0.7-windows-x64.zip">国内下载完整包（v1.0.0.7）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>监控微博博主的新视频，核对文件达到 1080p 后上传。可为各发布账号设置每日发布上限，并处理评论中的迅雷、UC 和夸克网盘链接。完整解压后从根目录 Start-App.cmd 启动，首次使用需登录自己的平台账号。</p>
+              <div class="meta" id="laxin-huohua-version" aria-live="polite">当前版本：v1.0.0.7 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="ailive-independent" data-category="发布与运营" data-aliases="直播助手 破甲 弹幕 CPU GPU">
+          <div class="finder-info">
+            <h3>直播回复助手</h3>
+            <p class="finder-description">播报快手直播的弹幕和礼物</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="ailive-independent-gpu-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/ailive-independent/1.0.10/ailive-independent-1.0.10-gpu-cpu-windows-x64.zip">GPU + CPU 完整包（v1.0.10）</a>
+            <a class="backup" id="ailive-independent-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/ailive-independent/1.0.10/ailive-independent-1.0.10-windows-x64.zip">下载 CPU 版（v1.0.10）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>读取快手直播伴侣的弹幕、礼物和进房消息并语音播报。电脑须配备支持 AVX 的 x64 处理器。GPU + CPU 版可用兼容的 NVIDIA 显卡加速配音，使用 CPU 也可运行。首次请完整解压，再双击 Start-App.cmd；有新版时可在启动时选择更新。</p>
+              <div class="meta" id="ailive-independent-version" aria-live="polite">当前版本：v1.0.10 · Windows 10 22H2 / 11 x64 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="dian-zhong-chu-shu" data-category="小说工具" data-aliases="点众出书 点众">
+          <div class="finder-info">
+            <h3>点重出书</h3>
+            <p class="finder-description">辅助处理点众出书流程</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/dian-zhong-chu-shu-1.1.28.zip">国内下载完整包（v1.1.28）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>辅助完成点众出书流程的桌面程序。</p>
+              <div class="meta">当前版本：v1.1.28 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="qimao-chushu-manager" data-category="小说工具" data-aliases="七猫出书">
+          <div class="finder-info">
+            <h3>七猫出书管理器</h3>
+            <p class="finder-description">扫描七猫新书并管理出书流程</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/qimao-chushu-manager-1.0.0-win-x64.zip">国内下载完整包（v1.0.0）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>七猫新书扫描、标签生成与出书流程管理桌面程序。</p>
+              <div class="meta">当前版本：v1.0.0 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
+        </article>
+        <article class="finder-result product-entry card" id="dnf-table-tool" data-category="辅助工具" data-aliases="DNF 对表 表格 Excel">
+          <div class="finder-info">
+            <h3>dnf对表工具</h3>
+            <p class="finder-description">核对抖音、快手、B站等分发记录</p>
+          </div>
+          <span class="finder-version"></span>
+          <div class="download-actions">
+            <a class="download" id="dnf-table-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/dnf-table-tool/1.2.0/dnf-table-tool-1.2.0-windows-x64.zip">国内下载完整包（v1.2.0）</a>
+          </div>
+          <details class="finder-details">
+            <summary>安装与版本说明</summary>
+            <div class="finder-instructions">
+              <p>以抖音为主表，核对快手、B站和可选的视频号分发信息。支持拖入 Excel 表格、清理标题话题、同名账号邻近核对及零匹配提示，未匹配作品追加到底部。解压完整包后从根目录 Start-App.cmd 启动并检查更新。</p>
+              <div class="meta" id="dnf-table-version" aria-live="polite">当前版本：v1.2.0 · Windows 64 位 · 国内直连 · 从根目录 Start-App.cmd 启动</div>
+            </div>
+          </details>
+        </article>
+      </div>
+      <button type="button" class="finder-more" aria-controls="finder-results" aria-expanded="false" hidden>查看全部</button>
     </section>
-    <footer>国内下载文件托管于阿里云 OSS。部分程序另有 GitHub 备用链接。</footer>
+    <footer>ZIP 文件请完整解压后再启动。EXE 文件请按对应程序的说明使用。</footer>
   </main>
   <script>
     (() => {
