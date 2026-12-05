@@ -103,6 +103,40 @@
     requestAnimationFrame(() => entry.scrollIntoView());
   }
 
+  function setupLiveAssistantDownloads() {
+    const dialog = document.getElementById('ailive-download-dialog');
+    if (typeof dialog?.showModal !== 'function') return;
+
+    const trigger = document.getElementById('ailive-independent-gpu-download');
+    const packages = [
+      [document.getElementById('ailive-independent-download'), 'ailive-choice-cpu'],
+      [trigger, 'ailive-choice-gpu']
+    ];
+    for (const [source, id] of packages) {
+      const choice = document.getElementById(id);
+      const size = choice.querySelector('.download-variant-size');
+      const sync = () => {
+        const bytes = Number(source.dataset.packageSize);
+        choice.href = source.href;
+        size.textContent = Number.isSafeInteger(bytes) && bytes > 0
+          ? (bytes / 1e9).toFixed(2) + ' GB'
+          : '大小待确认';
+      };
+      sync();
+      new MutationObserver(sync).observe(source, { attributes: true, attributeFilter: ['href', 'data-package-size'] });
+      choice.addEventListener('click', () => dialog.close());
+    }
+
+    dialog.hidden = false;
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', dialog.id);
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      trigger.focus({ preventScroll: true });
+      dialog.showModal();
+    });
+  }
+
   search.addEventListener('input', render);
   for (const button of categories) {
     button.addEventListener('click', () => {
@@ -128,6 +162,7 @@
     new MutationObserver(updateVersion).observe(metadata, { childList: true, characterData: true, subtree: true });
   }
   controls.hidden = false;
+  setupLiveAssistantDownloads();
   render();
   revealLinkedProduct();
 })();

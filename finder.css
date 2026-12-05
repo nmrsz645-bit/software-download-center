@@ -175,3 +175,38 @@ a.backup:hover { color: var(--focus); }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.download-variant-dialog {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--row);
+  color: var(--ink);
+  box-shadow: 0 12px 36px rgb(12 26 42 / 25%);
+}
+
+.download-variant-dialog::backdrop { background: rgb(12 26 42 / 52%); }
+.download-variant-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.download-variant-header h2 { font-size: 18px; }
+.download-variant-header button { white-space: nowrap; }
+.download-variant-options { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+
+.download-variant-options a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--action);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.download-variant-options a:hover { background: var(--action-hover); }
+.download-variant-note { display: block; color: var(--muted); font-size: 13px; }
+.download-variant-size { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
