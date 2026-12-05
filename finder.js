@@ -19,8 +19,11 @@
     category: entry.dataset.category,
     searchable: [
       entry.querySelector('h3').textContent,
-      entry.dataset.searchTerms || ''
-    ].map(normalize)
+      entry.querySelector('.finder-description')?.textContent || '',
+      entry.dataset.aliases || ''
+    ].map(normalize),
+    versionLabel: entry.querySelector('.finder-version'),
+    metadata: document.getElementById('finder-info-' + entry.id)?.querySelector('.meta')
   }));
 
   function render() {
@@ -55,7 +58,15 @@
     } catch {
       return;
     }
-    const entry = document.getElementById(id)?.closest('.product-entry');
+    const target = document.getElementById(id);
+    const resource = target?.closest('.finder-product-resource');
+    if (resource) {
+      resource.closest('.finder-resources').open = true;
+      resource.open = true;
+      requestAnimationFrame(() => target.scrollIntoView());
+      return;
+    }
+    const entry = target?.closest('.product-entry');
     if (!entry || !entry.hidden) return;
     search.value = '';
     category = '';
@@ -80,6 +91,14 @@
   });
   window.addEventListener('hashchange', revealLinkedProduct);
 
+  for (const { metadata, versionLabel } of products) {
+    if (!metadata || !versionLabel) continue;
+    const updateVersion = () => {
+      versionLabel.textContent = metadata.textContent.match(/\bv\d+(?:\.\d+){1,3}\b/i)?.[0] || '';
+    };
+    updateVersion();
+    new MutationObserver(updateVersion).observe(metadata, { childList: true, characterData: true, subtree: true });
+  }
   controls.hidden = false;
   render();
   revealLinkedProduct();
