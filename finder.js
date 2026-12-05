@@ -48,7 +48,8 @@
       query.startsWith(alias) && name.includes(query.slice(alias.length))
     );
     if (matchesShortName(name, query) || aliasWithQualifier || terms.every(matchesLabel)) return 2;
-    if (description.includes(query) || terms.every((term) => matchesLabel(term) || description.includes(term))) return 1;
+    if (description.includes(query) || aliases.join('').includes(query) ||
+        terms.every((term) => matchesLabel(term) || description.includes(term))) return 1;
     return 0;
   }
 
