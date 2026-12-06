@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="小说业务合作学习站。查看模拟收益曲线和企业微信日报样例，准备第一次合作沟通。">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101d39">
+  <title>小说业务合作学习站</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+  <script type="module" src="assets/revenue-report.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>小说业务合作学习站</a>
+      <nav aria-label="页面导航">
+        <a href="#report">收益与日报</a>
+        <a class="nav-contact" href="#partner">合作准备</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">看懂小说业务，<br><span>再聊怎么合作。</span></h1>
+        <p>从准备设备，提交平台，到用企业微信日报跟进数据。沿着一条实际工作流程，弄清每一步要做什么。</p>
+        <div class="hero-actions">
+          <a class="button button-secondary" href="#report">查看收益</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/hero-books.webp" alt="" fetchpriority="high">
+      </div>
+    </section>
+
+    <section id="report" class="section report" aria-labelledby="report-title">
+      <div class="report-intro">
+        <div class="section-intro">
+          <h2 id="report-title">收益曲线与每月查询</h2>
+          <p>收益按程序入账同步，可按月查看，也可按日期查询已入账小时。</p>
+        </div>
+        <span class="sample-label">收益统计</span>
+      </div>
+      <div class="report-filters">
+        <div class="month-filter">
+          <label for="report-month">查询月份</label>
+          <select id="report-month" disabled><option value="">暂无月份</option></select>
+        </div>
+        <time id="report-synced-at" class="report-data-source" hidden></time>
+        <span id="report-sync-status" class="report-data-source" role="status">正在读取同步数据…</span>
+      </div>
+      <dl class="report-metrics" aria-label="所选月份模拟收益摘要">
+        <div class="report-metric report-metric-main">
+          <dt>累计收益</dt>
+          <dd><span id="revenue-cumulative-total">—</span><small id="revenue-cumulative-period" class="report-metric-period"></small></dd>
+        </div>
+        <div class="report-metric"><dt>当月合计</dt><dd id="revenue-month-total">—</dd></div>
+        <div class="report-metric"><dt>平均每日（完整日）</dt><dd id="revenue-day-average">—</dd></div>
+        <div class="report-metric"><dt>最高单日（完整日）</dt><dd id="revenue-day-peak">—</dd></div>
+      </dl>
+      <div class="curve-panel">
+        <div class="curve-header">
+          <div>
+            <h3>收益曲线</h3>
+            <p id="curve-selected" class="curve-selected" aria-live="polite"><time id="curve-date"></time><span id="curve-amount"></span></p>
+          </div>
+          <fieldset class="curve-modes" disabled>
+            <legend class="visually-hidden">曲线统计方式</legend>
+            <label><input type="radio" name="curve-mode" value="monthly" checked><span>每月收益</span></label>
+            <label><input type="radio" name="curve-mode" value="daily"><span>每日收益</span></label>
+          </fieldset>
+        </div>
+        <canvas id="revenue-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每月模拟收益折线图" aria-describedby="curve-help">
+          收益金额见下方明细表。
+        </canvas>
+        <p id="curve-help" class="curve-help">同步后可查看收益曲线。</p>
+      </div>
+      <div class="table-panel">
+        <div class="day-detail-heading">
+          <h3 id="table-title">每日明细</h3>
+          <form id="hourly-query" class="hourly-query">
+            <label for="hourly-query-date">日期</label>
+            <input id="hourly-query-date" type="date" required disabled>
+            <button class="query-button" type="submit" disabled>查询</button>
+          </form>
+        </div>
+        <p id="hourly-query-status" class="hourly-query-status" role="status" hidden></p>
+        <div id="daily-table-wrap" class="table-wrap" tabindex="0" role="region" aria-labelledby="table-title">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">日期</th>
+                <th scope="col">小程序1</th>
+                <th scope="col">小程序2</th>
+                <th scope="col">小程序3</th>
+                <th scope="col">小程序4</th>
+                <th scope="col">小程序5</th>
+                <th scope="col">合计金额</th>
+              </tr>
+            </thead>
+            <tbody id="revenue-rows"></tbody>
+          </table>
+        </div>
+        <section id="hourly-result" class="hourly-result" aria-labelledby="hourly-title" hidden>
+          <div class="hourly-result-heading">
+            <div>
+              <h4 id="hourly-title">每小时收益曲线</h4>
+              <p class="curve-selected"><time id="hourly-day"></time><span id="hourly-total"></span></p>
+            </div>
+            <button id="hourly-back" class="hourly-back" type="button">返回每日明细</button>
+          </div>
+          <p class="hourly-point" aria-live="polite"><time id="hourly-time"></time><strong id="hourly-amount"></strong></p>
+          <canvas id="hourly-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每小时收益曲线" aria-describedby="hourly-source">
+            时段与金额见曲线上方的读数。
+          </canvas>
+          <p id="hourly-source" class="curve-help"></p>
+        </section>
+      </div>
+      <noscript><p>请启用 JavaScript 查看收益曲线和明细。</p></noscript>
+    </section>
+
+    <section id="partner" class="section partner" aria-labelledby="partner-title">
+      <div class="partner-copy">
+        <h2 id="partner-title">准备第一次合作沟通</h2>
+        <p>把下面四项整理好，发给分享本页的对接人。双方可以从你手头的作品、团队和计划聊起。</p>
+        <button id="copy-checklist" class="button button-primary" type="button">复制沟通清单</button>
+        <p id="copy-status" class="copy-status" role="status" hidden></p>
+      </div>
+      <ol id="partner-checklist" class="partner-checklist">
+        <li><strong>做过哪些平台</strong><span>有过哪些发布或运营经验？</span></li>
+        <li><strong>手头有哪些作品</strong><span>作品类型、数量和当前进度如何？</span></li>
+        <li><strong>团队怎么分工</strong><span>谁负责资料、提交和数据跟进？</span></li>
+        <li><strong>想先推进哪一步</strong><span>入门学习、试做一批，还是核对现有流程？</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <span>小说业务合作学习站</span><a href="#main">返回顶部</a>
+  </footer>
+</body>
+</html>
