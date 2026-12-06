@@ -62,7 +62,7 @@ export function createHourlyLookup({ selectMonth, displayAmount }) {
       selectedHour = null;
       return;
     }
-    source.textContent = `已入账 ${data.hours.length}/24 小时（北京时间）。点击曲线或用左右方向键查看各时段。`;
+    source.textContent = `已入账 ${data.hours.length}/24 小时（北京时间）。横轴标出时段的开始时间，点击曲线或用左右方向键查看。`;
     const rows = data.hours.map((totalCents, hour) => ({ hour, totalCents }));
     const peak = data.hours.indexOf(Math.max(...data.hours));
     const point = Number.isInteger(hour) && hour < rows.length ? hour : peak;

@@ -42,7 +42,45 @@ function traceSeries(context, values, xFor, yFor) {
   }
 }
 
-function drawAxes(context, labels, mode, frame, xFor, yFor, step, floor, ceiling) {
+function drawHourlyTimes(context, labels, selected, frame, xFor) {
+  const bottom = frame.top + frame.height;
+  const font = context.font;
+  const selectedFont = `600 ${font}`;
+  context.font = selectedFont;
+  const spacing = Math.max(...labels.map(label => context.measureText(label).width)) + 8;
+  const indexes = [selected];
+
+  function addLabel(index) {
+    if (indexes.every(shown => Math.abs(xFor(index) - xFor(shown)) >= spacing)) {
+      indexes.push(index);
+    }
+  }
+
+  const last = labels.length - 1;
+  const hourWidth = frame.width / Math.max(1, last);
+  const interval = [1, 2, 3, 4, 6, 8, 12, 24].find(hours => hours * hourWidth >= spacing) ?? 24;
+  addLabel(0);
+  addLabel(last);
+  for (let index = interval; index < last; index += interval) addLabel(index);
+
+  const labeled = new Set(indexes);
+  context.strokeStyle = "#c3d0e3";
+  context.beginPath();
+  for (let index = 0; index < labels.length; index++) {
+    const x = xFor(index);
+    context.moveTo(x, bottom);
+    context.lineTo(x, bottom + (labeled.has(index) ? 5 : 2));
+  }
+  context.stroke();
+
+  for (const index of indexes) {
+    context.font = index === selected ? selectedFont : font;
+    context.fillStyle = index === selected ? "#8a491e" : "#516580";
+    context.fillText(labels[index], xFor(index), bottom + 9);
+  }
+}
+
+function drawAxes(context, labels, mode, selected, frame, xFor, yFor, step, floor, ceiling) {
   const hourly = mode === "hourly";
   const monthly = mode === "monthly";
   const centsPerUnit = hourly ? centsPerYuan : centsPerTenThousandYuan;
@@ -71,12 +109,15 @@ function drawAxes(context, labels, mode, frame, xFor, yFor, step, floor, ceiling
   if ((monthly || hourly) && frame.width < 350) {
     context.font = '11px "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif';
   }
+  if (hourly) {
+    drawHourlyTimes(context, labels, selected, frame, xFor);
+    return;
+  }
   const spacing = mode === "daily" ? 52
-    : Math.max(...labels.map(label => context.measureText(label).width)) + (hourly ? 8 : 4);
-  const minimumPointGap = Math.max(1, Math.ceil(spacing * (labels.length - 1) / frame.width));
-  const intervals = hourly ? Math.floor((labels.length - 1) / minimumPointGap) : Math.floor(frame.width / spacing);
+    : Math.max(...labels.map(label => context.measureText(label).width)) + 4;
+  const intervals = Math.floor(frame.width / spacing);
   const preferredCount = Math.max(2, intervals + 1);
-  const labelLimit = monthly ? labels.length : hourly ? 9 : 7;
+  const labelLimit = monthly ? labels.length : 7;
   const labelCount = Math.min(labels.length, labelLimit, preferredCount);
   for (let tick = 0; tick < labelCount; tick++) {
     const index = Math.round(tick * (labels.length - 1) / Math.max(1, labelCount - 1));
@@ -119,7 +160,7 @@ export function createRevenueChart(canvas, onSelect) {
     const { step, floor, ceiling } = plotScale(values, chartMode, plotHeight < 200 ? 4 : 5);
     const xFor = index => values.length === 1 ? left + plotWidth / 2 : left + index * plotWidth / (values.length - 1);
     const yFor = cents => bottom - (cents - floor) * plotHeight / (ceiling - floor);
-    drawAxes(context, labels, chartMode, frame, xFor, yFor, step, floor, ceiling);
+    drawAxes(context, labels, chartMode, selected, frame, xFor, yFor, step, floor, ceiling);
 
     const fill = context.createLinearGradient(0, top, 0, bottom);
     fill.addColorStop(0, "rgba(40, 89, 184, .23)");
@@ -138,7 +179,7 @@ export function createRevenueChart(canvas, onSelect) {
     context.setLineDash([4, 4]);
     context.beginPath();
     context.moveTo(markerX, top);
-    context.lineTo(markerX, bottom);
+    context.lineTo(markerX, bottom + (chartMode === "hourly" ? 5 : 0));
     context.stroke();
     context.restore();
 
