@@ -25,9 +25,10 @@
     .legend button { border: 1px solid #c8d7e5; border-radius: 999px; background: #f7fafc; color: #26445f; padding: 8px 13px; font: inherit; cursor: pointer; }
     .legend button[aria-pressed="true"] { background: #17496c; border-color: #17496c; color: white; }
     .hint { color: #65798b; font-size: 13px; margin: 0 0 10px; }
-    #chart-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid #e1e9ef; border-radius: 12px; background: #fcfeff; touch-action: pan-x; }
-    #chart { display: block; height: 320px; }
-    #selected { min-height: 25px; margin-top: 12px; font-weight: 700; }
+    #chart-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid #e1e9ef; border-radius: 12px; background: #fcfeff; }
+    #chart { display: block; height: 320px; cursor: crosshair; user-select: none; }
+    #chart.dragging { cursor: grabbing; }
+    #selected { min-height: 25px; margin-bottom: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
     #table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; }
     table { border-collapse: collapse; width: 100%; min-width: 700px; font-variant-numeric: tabular-nums; }
     th, td { border-bottom: 1px solid #e7edf2; padding: 11px 9px; text-align: right; white-space: nowrap; }
@@ -52,15 +53,15 @@
       </div>
       <div class="panel">
         <div id="legend" class="legend" aria-label="选择曲线"></div>
-        <p class="hint">在曲线上左右滑动，点选圆点查看当天金额。缺失日期留空。</p>
-        <div id="chart-wrap" tabindex="0" aria-label="可左右滑动的每日金额曲线"><svg id="chart" role="img" aria-label="近30日金额曲线"></svg></div>
+        <p id="chart-help" class="hint">移动鼠标或在图上滑动可查看日期和金额。电脑上可拖动图表，或按左右方向键逐日查看。</p>
         <div id="selected" aria-live="polite"></div>
+        <div id="chart-wrap" tabindex="0" aria-label="每日金额曲线" aria-describedby="chart-help"><svg id="chart" role="img" aria-label="近30日金额曲线"></svg></div>
       </div>
       <div class="panel">
         <h2>每日明细</h2>
         <div id="table-wrap"><table><thead><tr id="columns"><th scope="col">日期</th></tr></thead><tbody id="rows"></tbody></table></div>
       </div>
-      <footer>各平台取当天最后一次成功抓取。合计取当天最后一次<span id="total-scope"></span>项均成功的记录。合计与各平台数值的取样时间可能不同。缺少记录的日期显示“—”。金额数据仅位于本链接的 # 后，网页服务器不接收这段数据。持有链接者可查看。</footer>
+      <footer>每日合计为当日<span id="total-scope"></span>项最后一次成功金额之和。缺少任何一项时，当天合计显示“—”。金额数据仅位于本链接的 # 后，网页服务器不接收这段数据。持有链接者可查看。</footer>
     </section>
   </main>
   <script>
@@ -122,8 +123,36 @@
         const [whole, fraction = ""] = value.split(".");
         return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + fraction.padEnd(2, "0") + " " + unit;
       }
+      function sumAmounts(amounts) {
+        if (amounts.some(amount => amount === null)) return null;
+        let cents = 0n;
+        for (const amount of amounts) {
+          const [whole, fraction = ""] = amount.split(".");
+          cents += BigInt(whole + fraction.padEnd(2, "0"));
+        }
+        const digits = String(cents).padStart(3, "0");
+        return digits.slice(0, -2) + "." + digits.slice(-2);
+      }
+      function monthSummaries(data, dates, rows) {
+        return [...data.months].reverse().map(([month, amount, counted, expected]) => {
+          if (data.totalBasis === "daily-platforms") return {month, amount, counted, expected, legacy: false};
+          const days = dates.filter(day => day.startsWith(month));
+          if (days.length !== expected || days[0] !== `${month}-01`) {
+            return {month, amount, counted, expected, legacy: true};
+          }
+          const totals = rows.filter((_, index) => dates[index].startsWith(month))
+            .map(row => row[row.length - 1]).filter(value => value !== null);
+          return {
+            month, amount: totals.length ? sumAmounts(totals) : null, counted: totals.length, expected, legacy: false,
+          };
+        });
+      }
       function show(data) {
         const dates = data.rows.map((_, i) => dateAt(data.end, i));
+        const rows = data.rows.map(row => {
+          const platforms = row.slice(0, -1);
+          return [...platforms, sumAmounts(platforms)];
+        });
         const unit = data.unit || "元";
         const withZhihu = data.v === 2;
         const labels = [...platformLabels];
@@ -140,13 +169,16 @@
         byId("content").hidden = false;
         if (data.months && data.months.length) {
           byId("monthly-panel").hidden = false;
-          byId("month-note").textContent = `按自然月累加每天最后一次${scope}项均成功的合计。缺少完整合计的日期不计入月度金额。本月统计截至链接生成当天。`;
+          const summaries = monthSummaries(data, dates, rows);
+          const legacyNote = summaries.some(summary => summary.legacy)
+            ? "旧口径卡片保留了原报告的月度金额，链接内的日期不足以重算该整月。" : "";
+          byId("month-note").textContent = "按自然月累加每日合计。缺少完整数据的日期不计入，本月截至报告日期。" + legacyNote;
           const monthGrid = byId("months");
-          for (const [month, amount, counted, expected] of [...data.months].reverse()) {
+          for (const {month, amount, counted, expected, legacy} of summaries) {
             const card = document.createElement("div");
             card.className = "month-card";
             const title = document.createElement("div");
-            title.textContent = `${month.slice(0, 4)}年${Number(month.slice(5))}月${month === data.end.slice(0, 7) ? " · 本月截至" + data.end.slice(5) : ""}`;
+            title.textContent = `${month.slice(0, 4)}年${Number(month.slice(5))}月${month === data.end.slice(0, 7) ? " · 本月截至" + data.end.slice(5) : ""}${legacy ? " · 旧口径" : ""}`;
             const value = document.createElement("strong");
             value.textContent = amount === null ? "暂无完整日期数据" : formatAmount(amount, unit);
             const status = document.createElement("small");
@@ -168,7 +200,7 @@
           const dateCell = document.createElement("td");
           dateCell.textContent = dates[index];
           tr.appendChild(dateCell);
-          for (const value of data.rows[index]) {
+          for (const value of rows[index]) {
             const td = document.createElement("td");
             td.textContent = value === null ? "—" : formatAmount(value, unit);
             if (value === null) td.className = "empty";
@@ -176,7 +208,15 @@
           }
           table.appendChild(tr);
         }
+        const wrap = byId("chart-wrap"), svg = byId("chart"), readout = byId("selected");
+        const width = 30 * 68 + 70, height = 320, top = 24, bottom = 267, left = 58, dayWidth = 68;
+        const lastDay = dates.length - 1;
+        const xFor = index => left + index * dayWidth;
         let selected = labels.length - 1;
+        let activeDay = lastDay;
+        let showDay;
+        let heldScroll = null;
+        let drag = null;
         const legend = byId("legend");
         const buttons = labels.map((label, index) => {
           const button = document.createElement("button");
@@ -188,13 +228,11 @@
         });
         function draw() {
           buttons.forEach((button, index) => button.setAttribute("aria-pressed", index === selected ? "true" : "false"));
-          const svg = byId("chart");
           svg.replaceChildren();
-          const width = 30 * 68 + 70, height = 320, top = 24, bottom = 267, left = 58;
           svg.setAttribute("width", width);
           svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
           svg.setAttribute("aria-label", `${labels[selected]}近30日金额曲线`);
-          const values = data.rows.map(row => row[selected] === null ? null : Number(row[selected]));
+          const values = rows.map(row => row[selected] === null ? null : Number(row[selected]));
           const max = Math.max(1, ...values.filter(value => value !== null));
           for (let step = 0; step <= 4; step++) {
             const y = bottom - (bottom - top) * step / 4;
@@ -205,7 +243,7 @@
           let path = "";
           let segmentOpen = false;
           values.forEach((value, index) => {
-            const x = left + index * 68;
+            const x = xFor(index);
             const dateText = addSvg("text", {x, y: 292, "text-anchor": "middle", fill: "#617789", "font-size": 12}, svg);
             dateText.textContent = dates[index].slice(5);
             if (value === null) { segmentOpen = false; return; }
@@ -216,17 +254,97 @@
           addSvg("path", {d: path, fill: "none", stroke: colors[selected], "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round"}, svg);
           values.forEach((value, index) => {
             if (value === null) return;
-            const x = left + index * 68, y = bottom - (value / max) * (bottom - top);
-            const amount = formatAmount(data.rows[index][selected], unit);
+            const x = xFor(index), y = bottom - (value / max) * (bottom - top);
+            const amount = formatAmount(rows[index][selected], unit);
             const dot = addSvg("circle", {cx: x, cy: y, r: 7, fill: colors[selected], stroke: "white", "stroke-width": 2, tabindex: 0, role: "button", "aria-label": `${dates[index]} ${labels[selected]} ${amount}`}, svg);
-            const select = () => { byId("selected").textContent = `${dates[index]} · ${labels[selected]}：${amount}`; };
+            const select = () => showDay(index);
             dot.addEventListener("click", select);
             dot.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); } });
           });
-          byId("selected").textContent = values.every(value => value === null) ? `${labels[selected]}：近30日暂无有效记录` : `已选择${labels[selected]}；点击曲线上的圆点查看金额。`;
-          byId("chart-wrap").scrollLeft = byId("chart-wrap").scrollWidth;
+          const guide = addSvg("line", {
+            id: "date-guide", y1: top, y2: bottom, stroke: colors[selected],
+            "stroke-dasharray": "4 4", opacity: 0.55, "pointer-events": "none",
+          }, svg);
+          const marker = addSvg("circle", {
+            r: 10, fill: "none", stroke: colors[selected], "stroke-width": 2,
+            "pointer-events": "none",
+          }, svg);
+          let lastShown;
+          showDay = index => {
+            if (index === lastShown) return;
+            lastShown = activeDay = index;
+            const x = xFor(index), value = values[index];
+            guide.setAttribute("x1", x);
+            guide.setAttribute("x2", x);
+            marker.style.display = value === null ? "none" : "";
+            if (value !== null) {
+              marker.setAttribute("cx", x);
+              marker.setAttribute("cy", bottom - (value / max) * (bottom - top));
+            }
+            const amount = value === null ? "暂无数据" : formatAmount(rows[index][selected], unit);
+            readout.textContent = `${dates[index]} · ${labels[selected]}：${amount}`;
+          };
+          showDay(activeDay);
+        }
+        function selectAt(clientX) {
+          const rect = svg.getBoundingClientRect();
+          const x = (clientX - rect.left) * width / rect.width;
+          showDay(Math.max(0, Math.min(lastDay, Math.round((x - left) / dayWidth))));
+        }
+        function keepDayWhileScrolling(offset) {
+          const previous = wrap.scrollLeft;
+          wrap.scrollLeft = offset;
+          if (wrap.scrollLeft !== previous) heldScroll = wrap.scrollLeft;
         }
         draw();
+        keepDayWhileScrolling(wrap.scrollWidth);
+        wrap.addEventListener("scroll", () => {
+          const x = wrap.scrollLeft;
+          const keepDay = heldScroll === x;
+          heldScroll = null;
+          const travel = wrap.scrollWidth - wrap.clientWidth;
+          if (!keepDay && travel > 0) showDay(Math.max(0, Math.min(lastDay, Math.round(x / travel * lastDay))));
+        }, {passive: true});
+        svg.addEventListener("pointerdown", event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          selectAt(event.clientX);
+          if (event.pointerType === "mouse") {
+            drag = {id: event.pointerId, x: event.clientX, scroll: wrap.scrollLeft, active: false};
+          }
+        });
+        svg.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          if (!drag || event.pointerId !== drag.id || event.buttons !== 1) {
+            selectAt(event.clientX);
+            return;
+          }
+          const distance = event.clientX - drag.x;
+          if (!drag.active && Math.abs(distance) < 4) return;
+          if (!drag.active) {
+            drag.active = true;
+            svg.setPointerCapture(event.pointerId);
+            svg.classList.add("dragging");
+          }
+          wrap.scrollLeft = drag.scroll - distance;
+        });
+        const finishDrag = event => {
+          if (drag && event.pointerId === drag.id) {
+            drag = null;
+            svg.classList.remove("dragging");
+          }
+        };
+        svg.addEventListener("pointerup", finishDrag);
+        svg.addEventListener("pointercancel", finishDrag);
+        svg.addEventListener("lostpointercapture", finishDrag);
+        svg.addEventListener("pointerleave", event => { if (!drag?.active) finishDrag(event); });
+        wrap.addEventListener("keydown", event => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          showDay(Math.max(0, Math.min(lastDay, activeDay + (event.key === "ArrowLeft" ? -1 : 1))));
+          const x = xFor(activeDay), margin = 24;
+          if (x < wrap.scrollLeft + margin) keepDayWhileScrolling(x - margin);
+          if (x > wrap.scrollLeft + wrap.clientWidth - margin) keepDayWhileScrolling(x - wrap.clientWidth + margin);
+        });
       }
       try { show(readPayload()); } catch (error) { fail(error.message || "无法读取曲线数据。"); }
     })();
