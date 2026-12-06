@@ -116,6 +116,14 @@
           <span class="finder-version"></span>
           <a class="download" id="novel-monitor-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/novel-amount-monitor/releases/1.0.10/novel-amount-monitor-1.0.10-windows-x64.zip">官网下载</a>
         </article>
+        <article class="finder-result product-entry card" id="partnership-revenue-reporter" data-category="辅助工具" data-aliases="收益日报 模拟日报 企业微信日报">
+          <div class="finder-info">
+            <h3>模拟收益日报</h3>
+            <p class="finder-description">按小时同步模拟收益到网站，核对后发送企业微信日报</p>
+          </div>
+          <span class="finder-version"></span>
+          <a class="download" id="partnership-revenue-reporter-download" href="https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/partnership-revenue-reporter/1.2.1/partnership-revenue-reporter-1.2.1-windows.zip">官网下载</a>
+        </article>
         <article class="finder-result product-entry card" id="bilibili-video-extractor" data-category="作品提取" data-aliases="B站 bilibili 哔哩哔哩">
           <div class="finder-info">
             <h3>哔哩哔哩视频提取</h3>
@@ -292,6 +300,13 @@
             <div class="finder-instructions">
               <p>定时统计边锋、七猫和两个点重账号的页面金额，显示昨日同小时增减，并发送到企业微信群机器人。</p>
               <div class="meta" id="novel-monitor-version" aria-live="polite">当前版本：v1.0.10 · Windows 64 位 · 国内直连 · 解压后从根目录启动</div>
+            </div>
+          </details>
+          <details class="finder-product-resource" id="finder-info-partnership-revenue-reporter">
+            <summary>模拟收益日报</summary>
+            <div class="finder-instructions">
+              <p>完整解压后双击「安装.cmd」。安装后从 Windows 开始菜单打开即可检查更新。首次同步需要填写网站同步密钥，启用群日报还需填写企业微信机器人地址。</p>
+              <div class="meta" id="partnership-revenue-reporter-version" aria-live="polite">当前版本：v1.2.1 · Windows 10/11 · 国内直连</div>
             </div>
           </details>
           <details class="finder-product-resource" id="finder-info-bilibili-video-extractor">
@@ -483,6 +498,22 @@
       script.src = 'https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/updates/zhihu-book/latest.js';
       script.onload = applyZhihu;
       script.onerror = () => {}; // Preserve the verified static download when unavailable.
+      document.head.appendChild(script);
+    })();
+  </script>
+  <script id="partnership-revenue-reporter-release-manifest">
+    (() => {
+      const script = document.createElement('script');
+      script.src = 'https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/updates/partnership-revenue-reporter/latest.js';
+      script.onload = () => {
+        const manifest = window.PARTNERSHIP_REVENUE_REPORTER_LATEST || {};
+        const version = String(manifest.version || '');
+        const expected = `https://luotuoruanjiangengx.oss-cn-beijing.aliyuncs.com/packages/partnership-revenue-reporter/${version}/partnership-revenue-reporter-${version}-windows.zip`;
+        if (manifest.productId !== 'partnership-revenue-reporter' || !/^\d+\.\d+\.\d+$/.test(version) ||
+            !/^[a-f0-9]{64}$/i.test(String(manifest.sha256 || '')) || manifest.fullPackageUrl !== expected) return;
+        document.getElementById('partnership-revenue-reporter-version').textContent = `当前版本：v${version} · Windows 10/11 · 国内直连`;
+        document.getElementById('partnership-revenue-reporter-download').href = expected;
+      };
       document.head.appendChild(script);
     })();
   </script>
