@@ -1,4 +1,4 @@
-import { createRevenueChart } from "./revenue-chart.mjs";
+import { createRevenueChart } from "./revenue-chart.mjs?v=20261209";
 
 export function createHourlyLookup({ selectMonth, displayAmount }) {
   const form = document.getElementById("hourly-query");
@@ -53,8 +53,8 @@ export function createHourlyLookup({ selectMonth, displayAmount }) {
     total.textContent = `${label} ${displayAmount(data.totalCents)}`;
     table.hidden = true;
     result.hidden = false;
-    canvas.hidden = !data.hours.length;
-    time.parentElement.hidden = canvas.hidden;
+    canvas.parentElement.hidden = !data.hours.length;
+    time.parentElement.hidden = !data.hours.length;
     setStatus();
 
     if (!data.hours.length) {
@@ -62,11 +62,11 @@ export function createHourlyLookup({ selectMonth, displayAmount }) {
       selectedHour = null;
       return;
     }
-    source.textContent = `已入账 ${data.hours.length}/24 小时（北京时间）。横轴标出时段的开始时间，点击曲线或用左右方向键查看。`;
+    source.textContent = `已入账 ${data.hours.length}/24 小时（北京时间）。每个圆点对应下方时段的开始时间，可左右滑动看全。`;
     const rows = data.hours.map((totalCents, hour) => ({ hour, totalCents }));
     const peak = data.hours.indexOf(Math.max(...data.hours));
     const point = Number.isInteger(hour) && hour < rows.length ? hour : peak;
-    chart.update(rows, "hourly", point);
+    chart.update(rows, "hourly", point, hour === undefined);
     showPoint(point);
   }
 

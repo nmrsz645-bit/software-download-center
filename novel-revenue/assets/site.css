@@ -155,8 +155,10 @@ h2 { color: var(--navy); font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 
 .curve-modes input, .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .curve-modes span { display: block; padding: 6px 10px; color: #4e6179; border-radius: 6px; white-space: nowrap; font-size: .875rem; }
 .curve-modes input:checked + span { background: #fff; box-shadow: 0 1px 4px #18395920; color: var(--blue); font-weight: 750; }
-.month-filter select:focus-visible, .curve-modes input:focus-visible + span, .hourly-query input:focus-visible, .revenue-chart:focus-visible { outline: 3px solid #6191f5; outline-offset: 2px; }
-.revenue-chart { display: block; width: 100%; height: 300px; margin-top: 7px; touch-action: pan-y; cursor: crosshair; }
+.month-filter select:focus-visible, .curve-modes input:focus-visible + span, .hourly-query input:focus-visible { outline: 3px solid #6191f5; outline-offset: 2px; }
+.revenue-chart-scroll { overflow-x: auto; overflow-y: hidden; margin-top: 7px; }
+.revenue-chart { display: block; width: 100%; height: 300px; cursor: crosshair; }
+.revenue-chart:focus-visible { outline: 3px solid #6191f5; outline-offset: -3px; }
 .curve-help { margin: 3px 0 0; color: #4e6179; font-size: .875rem; line-height: 1.55; }
 .table-panel { background: white; border: 1px solid #dfe8f0; border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px #1839590c; }
 .table-panel h3 { margin: 0 0 12px; font-size: 1.25rem; }

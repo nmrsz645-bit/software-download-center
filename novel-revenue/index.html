@@ -7,9 +7,9 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#101d39">
   <title>小说业务合作学习站</title>
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/site.css?v=20261209">
   <script src="assets/site.js" defer></script>
-  <script type="module" src="assets/revenue-report.mjs"></script>
+  <script type="module" src="assets/revenue-report.mjs?v=20261209"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -74,9 +74,11 @@
             <label><input type="radio" name="curve-mode" value="daily"><span>每日收益</span></label>
           </fieldset>
         </div>
-        <canvas id="revenue-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每月模拟收益折线图" aria-describedby="curve-help">
-          收益金额见下方明细表。
-        </canvas>
+        <div class="revenue-chart-scroll">
+          <canvas id="revenue-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每月模拟收益折线图" aria-describedby="curve-help">
+            收益金额见下方明细表。
+          </canvas>
+        </div>
         <p id="curve-help" class="curve-help">同步后可查看收益曲线。</p>
       </div>
       <div class="table-panel">
@@ -114,9 +116,11 @@
             <button id="hourly-back" class="hourly-back" type="button">返回每日明细</button>
           </div>
           <p class="hourly-point" aria-live="polite"><time id="hourly-time"></time><strong id="hourly-amount"></strong></p>
-          <canvas id="hourly-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每小时收益曲线" aria-describedby="hourly-source">
-            时段与金额见曲线上方的读数。
-          </canvas>
+          <div class="revenue-chart-scroll">
+            <canvas id="hourly-chart" class="revenue-chart" role="img" tabindex="0" aria-label="每小时收益曲线" aria-describedby="hourly-source">
+              时段与金额见曲线上方的读数。
+            </canvas>
+          </div>
           <p id="hourly-source" class="curve-help"></p>
         </section>
       </div>
