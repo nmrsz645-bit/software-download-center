@@ -164,6 +164,14 @@
           <span class="finder-version"></span>
           <a class="download" id="zhangxin-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/zhangxin-book/releases/1.0.2/zhangxin-book-1.0.2-windows-x64.zip">官网下载</a>
         </article>
+        <article class="finder-result product-entry card" id="xingguang-book" data-category="小说工具" data-aliases="星通出书 星光 自动出书 免费章节">
+          <div class="finder-info">
+            <h3>星光出书</h3>
+            <p class="finder-description">导出星通免费章节、创建推广链接并填写飞书</p>
+          </div>
+          <span class="finder-version"></span>
+          <a class="download" id="xingguang-download" href="https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/xingguang-book/releases/1.0.0/xingguang-book-1.0.0-windows-x64.zip">官网下载</a>
+        </article>
         <article class="finder-result product-entry card" id="heiyan-book" data-category="小说工具" data-aliases="黑岩小说">
           <div class="finder-info">
             <h3>黑岩出书</h3>
@@ -345,6 +353,14 @@
               <div class="meta" id="zhangxin-version" aria-live="polite">当前版本：v1.0.2 · Windows 64 位 · 国内直连</div>
             </div>
           </details>
+          <details class="finder-product-resource" id="finder-info-xingguang-book">
+            <summary>星光出书</summary>
+            <div class="finder-instructions">
+              <p>支持按书名或书号处理，每小时扫描最近三天的星通书籍。只保存免费章节，支持生成标签、创建推广链接并回填飞书。</p>
+              <p>首次下载请完整解压，再双击根目录的 <code>Start-App.cmd</code>。登录星通并准备自己的接口配置。以后也从此入口启动，以便检查更新。</p>
+              <div class="meta" id="xingguang-version" aria-live="polite">当前版本：v1.0.0 · Windows 64 位 · 国内直连</div>
+            </div>
+          </details>
           <details class="finder-product-resource" id="finder-info-heiyan-book">
             <summary>黑岩出书</summary>
             <div class="finder-instructions">
@@ -458,6 +474,8 @@
         applyDownload('heiyan-version', 'heiyan-download', window.HEIYAN_BOOK_LATEST || {});
         applyDownload('zhangxin-version', 'zhangxin-download', window.ZHANGXIN_BOOK_LATEST || {});
         applyDownload('novel-monitor-version', 'novel-monitor-download', window.NOVEL_AMOUNT_MONITOR_LATEST || {});
+        await loadManifestScript(`${ossBaseUrl}/xingguang-book/latest.js`);
+        applyDownload('xingguang-version', 'xingguang-download', window.XINGGUANG_BOOK_LATEST || {});
       };
       const refreshFireMatrix = async () => {
         try {
