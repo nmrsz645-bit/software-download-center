@@ -1,4 +1,4 @@
-import { createRevenueChart } from "./revenue-chart.mjs?v=20261209";
+import { createRevenueChart } from "./revenue-chart.mjs?v=20261210";
 
 export function createHourlyLookup({ selectMonth, displayAmount }) {
   const form = document.getElementById("hourly-query");

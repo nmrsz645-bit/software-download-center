@@ -1,6 +1,6 @@
-import { createHourlyLookup } from "./hourly-detail.mjs?v=20261209";
+import { createHourlyLookup } from "./hourly-detail.mjs?v=20261210";
 import { readMirrorRevenue } from "./read-mirror-revenue.mjs";
-import { createRevenueChart } from "./revenue-chart.mjs?v=20261209";
+import { createRevenueChart } from "./revenue-chart.mjs?v=20261210";
 
 const monthSelect = document.getElementById("report-month");
 const cumulativeTotal = document.getElementById("revenue-cumulative-total");
@@ -119,9 +119,8 @@ function renderCurve(revealSelection = false) {
   const selection = daily ? selectedDay : selectedCurveMonth;
   const index = rows.findIndex(row => row[field] === selection);
   const active = index >= 0 ? index : rows.length - 1;
-  const instructions = daily
-    ? "每个圆点对应下方日期。可左右滑动看全，或用方向键切换日期。"
-    : "点击曲线查看对应月份。键盘可用左右方向键切换月份。";
+  const unit = daily ? "日期" : "月份";
+  const instructions = `每个圆点对应下方${unit}。可左右滑动看全，或用方向键切换${unit}。`;
   canvas.setAttribute("aria-label", daily ? "每日模拟收益折线图" : "每月模拟收益折线图");
   curveHelp.textContent = rows.length ? instructions : "同步后可查看收益曲线。";
   chart.update(rows, curveMode, active, revealSelection);

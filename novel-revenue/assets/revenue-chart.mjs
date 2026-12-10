@@ -1,9 +1,10 @@
 const centsPerYuan = 100;
 const centsPerTenThousandYuan = 1_000_000;
 const axisNumber = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
-const axisFont = '12px "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif';
-const detailFont = axisFont.replace("12px", "11px");
-const detailInsets = { left: 56, right: 21 };
+const fontFamily = '"Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif';
+const labelFont = `11px ${fontFamily}`;
+const selectedLabelFont = `600 ${labelFont}`;
+const plotInsets = { left: 56, right: 21 };
 const overviewScales = {
   monthly: { floor: 8_000_000, ceiling: 22_000_000, step: 2_000_000 },
   daily: { floor: 200_000, ceiling: 800_000, step: 100_000 },
@@ -30,9 +31,8 @@ function plotScale(values, mode, intervals) {
   return { step, floor, ceiling };
 }
 
-function plotFrame(width, height, mode) {
-  const left = mode === "monthly" && width < 420 ? 47 : detailInsets.left;
-  const right = mode === "monthly" ? 16 : detailInsets.right;
+function plotFrame(width, height) {
+  const { left, right } = plotInsets;
   const top = 15;
   return { left, top, width: width - left - right, height: height - top - 30 };
 }
@@ -45,8 +45,10 @@ function traceSeries(context, values, xFor, yFor) {
   }
 }
 
-function drawDetailLabels(context, labels, selected, frame, xFor) {
+function drawXAxis(context, labels, selected, frame, xFor) {
   const bottom = frame.top + frame.height;
+  context.textAlign = "center";
+  context.textBaseline = "top";
   context.strokeStyle = "#c3d0e3";
   context.beginPath();
   for (let index = 0; index < labels.length; index++) {
@@ -57,7 +59,7 @@ function drawDetailLabels(context, labels, selected, frame, xFor) {
   context.stroke();
 
   for (let index = 0; index < labels.length; index++) {
-    context.font = index === selected ? `600 ${detailFont}` : detailFont;
+    context.font = index === selected ? selectedLabelFont : labelFont;
     context.fillStyle = index === selected ? "#8a491e" : "#516580";
     context.fillText(labels[index], xFor(index), bottom + 9);
   }
@@ -67,7 +69,7 @@ function drawAxes(context, labels, mode, selected, frame, xFor, yFor, step, floo
   const hourly = mode === "hourly";
   const centsPerUnit = hourly ? centsPerYuan : centsPerTenThousandYuan;
   const unit = hourly ? "元" : "万";
-  context.font = axisFont;
+  context.font = `12px ${fontFamily}`;
   context.textAlign = "right";
   context.textBaseline = "middle";
   context.fillStyle = "#516580";
@@ -86,21 +88,7 @@ function drawAxes(context, labels, mode, selected, frame, xFor, yFor, step, floo
     context.fillText(label, frame.left - 8, y);
   }
 
-  context.textAlign = "center";
-  context.textBaseline = "top";
-  if (mode !== "monthly") {
-    drawDetailLabels(context, labels, selected, frame, xFor);
-    return;
-  }
-  if (frame.width < 350) context.font = detailFont;
-  const spacing = Math.max(...labels.map(label => context.measureText(label).width)) + 4;
-  const intervals = Math.floor(frame.width / spacing);
-  const preferredCount = Math.max(2, intervals + 1);
-  const labelCount = Math.min(labels.length, preferredCount);
-  for (let tick = 0; tick < labelCount; tick++) {
-    const index = Math.round(tick * (labels.length - 1) / Math.max(1, labelCount - 1));
-    context.fillText(labels[index], xFor(index), frame.top + frame.height + 9);
-  }
+  drawXAxis(context, labels, selected, frame, xFor);
 }
 
 export function createRevenueChart(canvas, onSelect) {
@@ -146,7 +134,7 @@ export function createRevenueChart(canvas, onSelect) {
       return;
     }
 
-    frame = plotFrame(width, height, chartMode);
+    frame = plotFrame(width, height);
     const { top, height: plotHeight } = frame;
     const bottom = top + plotHeight;
     const { step, floor, ceiling } = plotScale(values, chartMode, plotHeight < 200 ? 4 : 5);
@@ -170,7 +158,7 @@ export function createRevenueChart(canvas, onSelect) {
     context.setLineDash([4, 4]);
     context.beginPath();
     context.moveTo(markerX, top);
-    context.lineTo(markerX, bottom + (chartMode === "monthly" ? 0 : 5));
+    context.lineTo(markerX, bottom + 5);
     context.stroke();
     context.restore();
 
@@ -253,11 +241,11 @@ export function createRevenueChart(canvas, onSelect) {
       });
       values = rows.map(row => row.totalCents);
       selected = next;
-      if (mode !== "monthly" && labels.length > 1) {
-        context.font = `600 ${detailFont}`;
+      if (labels.length > 1) {
+        context.font = selectedLabelFont;
         const widestLabel = Math.max(...labels.map(label => context.measureText(label).width));
         const spacing = widestLabel + (mode === "hourly" ? 3 : 7);
-        canvas.style.minWidth = `${Math.ceil(detailInsets.left + detailInsets.right + (labels.length - 1) * spacing)}px`;
+        canvas.style.minWidth = `${Math.ceil(plotInsets.left + plotInsets.right + (labels.length - 1) * spacing)}px`;
       } else {
         canvas.style.minWidth = "";
       }
