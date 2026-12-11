@@ -1,10 +1,10 @@
 {
   "productId": "laxin-huohua",
-  "version": "1.0.0.8",
-  "url": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.8/laxin-huohua-1.0.0.8-app.zip",
-  "sha256": "c683ab2ca3503cc6bacef3ca5391cd4027cd3a04cd2233cef120c7e7f73e572d",
-  "fullPackageUrl": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.8/laxin-huohua-1.0.0.8-windows-x64.zip",
-  "fullPackageSha256": "f0e8e2d3acbfdbd82b0b361cf7effb6f28a8b172a5506974742fb298c427364c",
+  "version": "1.0.0.9",
+  "url": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.9/laxin-huohua-1.0.0.9-app.zip",
+  "sha256": "ecf077aeadd8e3e566c1f4d58a77a72f27df723d15905e26b0a07791cf95fdf7",
+  "fullPackageUrl": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/laxin-huohua/releases/1.0.0.9/laxin-huohua-1.0.0.9-windows-x64.zip",
+  "fullPackageSha256": "e2a53db3f92b11ad4c04f0a9737c7be964f81257234b2ea8ab669f63b77ccf17",
   "notes": "Domestic OSS delivery",
-  "backupFullPackageUrl": "https://github.com/nmrsz645-bit/software-download-center/releases/download/laxin-huohua-v1.0.0.8/laxin-huohua-1.0.0.8-windows-x64.zip"
+  "backupFullPackageUrl": "https://github.com/nmrsz645-bit/software-download-center/releases/download/laxin-huohua-v1.0.0.9/laxin-huohua-1.0.0.9-windows-x64.zip"
 }
