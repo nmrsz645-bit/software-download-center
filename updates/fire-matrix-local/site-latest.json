@@ -1,10 +1,10 @@
 {
-    "productId":  "fire-matrix-local",
-    "version":  "1.8.46.27",
-    "url":  "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/1.8.46.27/fire-matrix-local-1.8.46.27-app.zip",
-    "sha256":  "f8d7fb631c9b713549f43a54c7d4c3079d27132af941fdf03ae8dceb9fe934fb",
-    "fullPackageUrl":  "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/1.8.46.27/fire-matrix-local-1.8.46.27-windows-x64.zip",
-    "fullPackageSha256":  "fceee1a69bada2bd4fb44b90dd8d84fa1196a46f2a5060b4e3d5b7f2938b86f1",
-    "notes":  "Domestic OSS delivery",
-    "backupFullPackageUrl":  "https://github.com/nmrsz645-bit/software-download-center/releases/download/fire-matrix-local-v1.8.46.27/fire-matrix-local-1.8.46.27-windows-x64.zip"
+  "productId": "fire-matrix-local",
+  "version": "3.3.144.1",
+  "url": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/3.3.144.1/fire-matrix-local-3.3.144.1-app.zip",
+  "sha256": "16488c5bc5689420f769df36f537d4ca453355ce1d934d78613bafd81ea473ad",
+  "fullPackageUrl": "https://luotuoqiluotuozhaoma-download.oss-cn-beijing.aliyuncs.com/updates/fire-matrix-local/releases/3.3.144.1/fire-matrix-local-3.3.144.1-windows-x64.zip",
+  "fullPackageSha256": "b1b0390461b6e8ed710770c5bde48b636f58bda7e39f119085944789b47efbea",
+  "notes": "Domestic OSS delivery",
+  "backupFullPackageUrl": "https://github.com/nmrsz645-bit/software-download-center/releases/download/fire-matrix-local-v3.3.144.1/fire-matrix-local-3.3.144.1-windows-x64.zip"
 }
